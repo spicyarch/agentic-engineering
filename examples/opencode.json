@@ -1,0 +1,40 @@
+{
+  "$schema": "https://opencode.ai/config.json",
+  "update": "auto",
+  "model": "opencode-go/kimi-k3.1-pro",
+  "small_model": "opencode-go/deepseek-v4.1-flash",
+  "agents": {
+    "plan": {
+      "model": "openrouter/~openai/gpt-sol-latest"
+    },
+    "build": {
+      "model": "opencode-go/kimi-k3.1-pro"
+    },
+    "explore": {
+      "model": "opencode-go/deepseek-v4.1-flash"
+    },
+    "general": {
+      "model": "opencode-go/glm-5.3"
+    },
+    "architect": {
+      "mode": "subagent",
+      "description": "Senior frontier architect for deep system design, large-context analysis, and critical code review",
+      "model": "openrouter/anthropic/claude-opus-5.5",
+      "tools": {
+        "write": false,
+        "edit": false
+      }
+    }
+  },
+  "mcp": {
+    "servers": {
+      "context7": {
+        "type": "remote",
+        "url": "https://mcp.context7.com/mcp"
+      }
+    }
+  },
+  "plugins": [
+    "github:ayghri/i-have-adhd"
+  ]
+}
