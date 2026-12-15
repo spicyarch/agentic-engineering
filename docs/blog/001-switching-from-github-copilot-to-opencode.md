@@ -23,11 +23,13 @@ I standardized on **OpenCode 2** (Desktop GUI + CLI) backed by two providers:
 ## Multi-Agent Routing
 Both the Desktop GUI and CLI share one global `opencode.json` config that maps each role to a specific model. The working copy is [`examples/opencode.json`](../../examples/opencode.json):
 
-* **`plan`:** daily research and architecture, on OpenRouter
-* **`build`:** primary implementation, on Go Plus
-* **`explore`:** fast grep and file reading, on Go Plus
-* **`general`:** parallel helper tasks, on Go Plus
-* **`@architect`:** on-demand, read-only sub-agent for deep design and PR review, on OpenRouter
+| Role | Model | Provider | Purpose |
+| :--- | :--- | :--- | :--- |
+| `plan` | GPT Sol latest (`gpt-sol-latest`) | OpenRouter | Daily research and architecture |
+| `build` | Kimi K3.1 Pro | OpenCode Go Plus | Primary implementation |
+| `explore` | DeepSeek V4.1 Flash | OpenCode Go Plus | Fast grep and file reading |
+| `general` | GLM-5.3 | OpenCode Go Plus | Parallel helper tasks |
+| `@architect` | Claude Opus 5.5 | OpenRouter | On-demand, read-only sub-agent for deep design and PR review |
 
 ## Privacy
 Privacy is model-dependent, not a Go Plus-wide guarantee. OpenCode says its gateway passes prompts through without storing them (hosted agents excepted), and its [Go privacy table](https://opencode.ai/docs/console/go/#privacy) listed my selected Go models with 0-day retention as of **2026-12-14**. DeepSeek's ZDR agreement currently expires **2026-12-31** and requires the **Global** region. Training endpoints are blocked by default unless an admin enables them. Abuse-monitoring retention is not published, so I do not claim "no prompt logging." Frontier tasks use OpenRouter with ZDR enabled.
