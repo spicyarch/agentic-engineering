@@ -10,7 +10,7 @@ These files are adapted from my global OpenCode setup. The instructions example 
 
 | File | What it demonstrates |
 | --- | --- |
-| [`examples/opencode.json`](examples/opencode.json) | Default and small-model selection, per-agent model routing, an architect subagent with `write` and `edit` disabled, Context7 MCP integration, automatic updates, and an ADHD-oriented plugin. |
+| [`examples/opencode.json`](examples/opencode.json) | V2 configuration: default and title-agent model selection, per-agent model routing, an architect subagent whose editing tools are limited to Markdown files, Context7 MCP integration, automatic updates, the experimental todo tool, and an ADHD-oriented plugin. |
 | [`examples/AGENTS.md`](examples/AGENTS.md) | Communication preferences, orchestration and delegation, shared memory, and development standards. |
 
 ### Model routing
@@ -19,11 +19,12 @@ These files are adapted from my global OpenCode setup. The instructions example 
 
 | Role | Model | Provider | Purpose |
 | :--- | :--- | :--- | :--- |
+| `title` | DeepSeek V4.1 Flash | OpenCode Go Plus | Session title generation (replaces the deprecated `small_model`) |
 | `plan` | GPT Sol latest (`gpt-sol-latest`) | OpenRouter | Daily research and architecture |
 | `build` | Kimi K3.1 Pro | OpenCode Go Plus | Primary implementation |
 | `explore` | DeepSeek V4.1 Flash | OpenCode Go Plus | Fast grep and file reading |
 | `general` | GLM-5.3 | OpenCode Go Plus | Parallel helper tasks |
-| `@architect` | Claude Opus 5.5 | OpenRouter | On-demand, read-only sub-agent for deep design and PR review |
+| `@architect` | Claude Opus 5.5 | OpenRouter | On-demand sub-agent for deep design and PR review; editing tools limited to Markdown files |
 
 ## Adapt the examples
 

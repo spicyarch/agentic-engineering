@@ -2,8 +2,10 @@
   "$schema": "https://opencode.ai/config.json",
   "update": "auto",
   "model": "opencode-go/kimi-k3.1-pro",
-  "small_model": "opencode-go/deepseek-v4.1-flash",
   "agents": {
+    "title": {
+      "model": "opencode-go/deepseek-v4.1-flash"
+    },
     "plan": {
       "model": "openrouter/~openai/gpt-sol-latest"
     },
@@ -18,12 +20,12 @@
     },
     "architect": {
       "mode": "subagent",
-      "description": "Senior frontier architect for deep system design, large-context analysis, and critical code review",
+      "description": "Senior frontier architect for deep system design, large-context analysis, and critical code review. Editing tools may modify Markdown files, including design artifacts; non-Markdown edits are denied.",
       "model": "openrouter/anthropic/claude-opus-5.5",
-      "tools": {
-        "write": false,
-        "edit": false
-      }
+      "permissions": [
+        { "action": "edit", "resource": "*", "effect": "deny" },
+        { "action": "edit", "resource": "*.md", "effect": "allow" }
+      ]
     }
   },
   "mcp": {
@@ -36,5 +38,8 @@
   },
   "plugins": [
     "github:ayghri/i-have-adhd"
-  ]
+  ],
+  "experimental": {
+    "todo": true
+  }
 }
