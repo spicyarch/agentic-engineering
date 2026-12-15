@@ -11,6 +11,18 @@ These files are adapted from my global OpenCode setup. The instructions example 
 | [`examples/opencode.json`](examples/opencode.json) | Default and small-model selection, per-agent model routing, an architect subagent with `write` and `edit` disabled, Context7 MCP integration, automatic updates, and an ADHD-oriented plugin. |
 | [`examples/AGENTS.md`](examples/AGENTS.md) | Communication preferences, orchestration and delegation, shared memory, and development standards. |
 
+### Model routing
+
+[`examples/opencode.json`](examples/opencode.json) maps each role to a model:
+
+| Role | Model | Provider | Purpose |
+| :--- | :--- | :--- | :--- |
+| `plan` | GPT Sol latest (`gpt-sol-latest`) | OpenRouter | Daily research and architecture |
+| `build` | Kimi K3.1 Pro | OpenCode Go Plus | Primary implementation |
+| `explore` | DeepSeek V4.1 Flash | OpenCode Go Plus | Fast grep and file reading |
+| `general` | GLM-5.3 | OpenCode Go Plus | Parallel helper tasks |
+| `@architect` | Claude Opus 5.5 | OpenRouter | On-demand, read-only sub-agent for deep design and PR review |
+
 ## Adapt the examples
 
 1. Review the model choices and plugin, then adapt the instructions to your preferences.
