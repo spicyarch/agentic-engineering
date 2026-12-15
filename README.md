@@ -2,6 +2,8 @@
 
 My personal configuration and operating rules for agentic software engineering with [OpenCode](https://opencode.ai/).
 
+For background on why this setup exists, read the first blog post: [Switching from GitHub Copilot Pro+ with Copilot Fusion to an OpenCode Stack](docs/blog/001-switching-from-github-copilot-to-opencode.md).
+
 ## Examples
 
 These files are adapted from my global OpenCode setup. The instructions example omits personal GitHub account configuration. Use them as reference material rather than a drop-in configuration.
