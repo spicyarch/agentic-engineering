@@ -11,7 +11,7 @@ Setup comes in two layers. **OpenCode files** live in `~/.config/opencode` and a
 3. Copy [`examples/rate-limit-fallback.json`](examples/rate-limit-fallback.json) to `~/.config/opencode/rate-limit-fallback.json`.
 4. Adapt [`examples/AGENTS.md`](examples/AGENTS.md) into `~/.config/opencode/AGENTS.md` and [`orchestrator.md`](.opencode/agents/orchestrator.md) into `~/.config/opencode/agents/orchestrator.md`.
 
-Keep secrets out of configuration with `{env:VARIABLE}` or `{file:path}` substitution. The fallback plugin (`@azumag/opencode-rate-limit-fallback@2.1.2`) is listed in the example config and installs on startup.
+Keep secrets out of configuration with `{env:VARIABLE}` or `{file:path}` substitution. The fallback plugin (`@azumag/opencode-rate-limit-fallback@2.1.2`) is listed in the example config and installs on startup. Short companion guides for each file sit in `examples/`.
 
 ## Start a new project
 
@@ -65,26 +65,6 @@ Go DeepSeek → Go GLM-5.4 → OpenRouter GLM-5.3 Flash → OpenRouter DeepSeek 
 - GPT Sol, Opus, and Kimi are task escalations outside this chain.
 - Headless `opencode run` does not use model-switching fallback by default.
 - The plugin reduces cost but does not cap dollars. Keep the OpenRouter key capped and funded.
-
-## Files
-
-**OpenCode — global, in `~/.config/opencode`:**
-
-| Example | Deploy to | Purpose |
-| :--- | :--- | :--- |
-| [`opencode.json`](examples/opencode.json) | `opencode.json` | Role pins, `default_agent`, Context7 MCP, plugins, todos. |
-| [`rate-limit-fallback.json`](examples/rate-limit-fallback.json) | `rate-limit-fallback.json` | The fallback chain, read by the plugin. |
-| [`AGENTS.md`](examples/AGENTS.md) | `AGENTS.md` | Instructions loaded into every session. |
-| [`orchestrator.md`](.opencode/agents/orchestrator.md) | `agents/orchestrator.md` | Orchestrator agent: spawn policy, task table, delegation metrics. |
-
-**Squad — per repository, in `<repo>/.squad/`:**
-
-| Example | Deploy to | Purpose |
-| :--- | :--- | :--- |
-| [`squad-config.json`](examples/squad-config.json) | `config.json` (merged) | Model baselines: GLM-5.4 default, DeepSeek Scribe. |
-| [`squad-routing.md`](examples/squad-routing.md) | Appended to `routing.md` | Per-spawn task-to-model escalation rules. |
-
-The `examples/*.md` guides explain each file in more detail; the JSON files and the script are the deployable source.
 
 ## The story
 
