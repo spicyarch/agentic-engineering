@@ -1,0 +1,21 @@
+## Model Selection Per Spawn
+
+Apply these choices automatically from the task. The persistent config supplies the
+baseline: GLM-5.4 for normal engineering and review, DeepSeek Flash for Scribe.
+Pass an explicit per-spawn `model` when a row below applies; this overrides the
+baseline for that spawn only. Rate-limit fallback is a separate availability concern.
+
+| Task | Initial model |
+|------|---------------|
+| Routine implementation, debugging, integration, triage, or review | Use the resolved config model |
+| Mechanical edits, documentation, or decision merging | `opencode-go/deepseek-v4.1-flash` |
+| Architecture proposal or ambiguous cross-system design | `openrouter/~openai/gpt-sol-latest` |
+| Difficult reasoning or multimodal work | `opencode-go/glm-5.4#high` |
+| Exceptionally hard reasoning where GLM-5.4#high falls short | `opencode-go/kimi-k3.1-pro` |
+| Critical design, security, release, or code review | `openrouter/anthropic/claude-opus-5.5` |
+
+Do not pin GPT Sol or Opus for routine lead and reviewer spawns. Use them only for
+the matching task, then return to the config baseline on the next spawn. GPT Sol,
+Opus, and Kimi are outside the generic fallback chain and use OpenCode's provider
+retries. Kimi consumes the Go allowance fastest: escalate to it only after GLM-5.4
+at high effort has proven insufficient; multimodal input alone is not a Kimi trigger.

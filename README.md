@@ -12,7 +12,9 @@ These files are adapted from my global OpenCode setup. The instructions example 
 | --- | --- |
 | [`examples/opencode.json`](examples/opencode.json) | V2 model routing, an architect subagent limited to Markdown edits, Context7 MCP, automatic updates, todos, and plugins. |
 | [`examples/rate-limit-fallback.json`](examples/rate-limit-fallback.json) | Finite Go-to-OpenRouter failover with cheap paid models before full retail GLM and no cycling. |
-| [`examples/squad-config.json`](examples/squad-config.json) | Repository-level Squad defaults and roster-specific model overrides. |
+| [`examples/squad-config.json`](examples/squad-config.json) | Repository-level Squad model baselines: GLM-5.4 default, DeepSeek Scribe. |
+| [`examples/squad-routing.md`](examples/squad-routing.md) | Per-spawn task-to-model escalation rules appended to each repo's `.squad/routing.md`. |
+| [`scripts/new-squad-project.sh`](scripts/new-squad-project.sh) | One-command new-repo bootstrap: Squad init, baseline merge, routing rules, doctor check. |
 | [`examples/AGENTS.md`](examples/AGENTS.md) | Communication preferences, orchestration and delegation, shared memory, and development standards. |
 
 ## Model routing
@@ -35,10 +37,10 @@ The plugin supports child sessions and leaves unlisted models alone. Headless `o
 
 ## Adapt the examples
 
-1. Review the model choices and plugins, then merge `examples/opencode.json` into `~/.config/opencode/opencode.json` without overwriting unrelated settings.
-2. Copy `examples/rate-limit-fallback.json` to `~/.config/opencode/rate-limit-fallback.json`.
-3. Adapt the global instructions in `~/.config/opencode/AGENTS.md` and the orchestrator's separate model pin.
-4. Merge Squad model fields per repository, renaming override keys to match that repository's actual roster. Preserve `.squad/` history, decisions, casting records, and repository-only keys.
+1. Clone this repository once; it is the golden source for every new project.
+2. Merge `examples/opencode.json` into `~/.config/opencode/opencode.json`, copy `examples/rate-limit-fallback.json` to `~/.config/opencode/rate-limit-fallback.json`, and adapt `~/.config/opencode/AGENTS.md` and the orchestrator's model pin.
+3. For each new repository, run [`scripts/new-squad-project.sh <target-dir>`](scripts/new-squad-project.sh). It initializes Squad, merges the model baselines, appends the per-spawn routing rules, and runs `squad doctor`.
+4. Team casting is scope-driven: describe the project in the first Squad session and the coordinator proposes and casts names and roles for that project. `agentModelOverrides` keys must match the cast names that result; `scribe` is the only built-in guaranteed to exist.
 
 OpenCode combines global configuration and instructions with project-specific files. See the [configuration docs](https://opencode.ai/docs/config) and [instructions docs](https://opencode.ai/docs/instructions) for discovery and precedence. Existing sessions retain their selected model; start a new session after changing model pins.
 

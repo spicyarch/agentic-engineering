@@ -3,7 +3,6 @@
   "clients": ["opencode"],
   "defaultModel": "opencode-go/glm-5.4",
   "agentModelOverrides": {
-    "architect": "openrouter/anthropic/claude-opus-5.5",
     "scribe": "opencode-go/deepseek-v4.1-flash"
   }
 }

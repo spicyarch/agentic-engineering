@@ -1,15 +1,16 @@
 # GitHub Squad model configuration
 
-The deployable source of truth is [`squad-config.json`](squad-config.json). Merge its model fields into each repository's `.squad/config.json` without overwriting repository-only settings.
+The deployable source of truth is [`squad-config.json`](squad-config.json). The bootstrap script ([`../scripts/new-squad-project.sh`](../scripts/new-squad-project.sh)) merges it into each new repository's `.squad/config.json` automatically.
 
 The example deliberately keeps routing small:
 
 - `defaultModel` puts normal engineering and review roles on Go GLM-5.4.
-- `architect` is an optional Opus override when a roster actually contains that dedicated role.
-- `scribe` starts on Go DeepSeek, using subscription allowance before any paid fallback.
+- `scribe` starts on Go DeepSeek. Scribe is a Squad built-in, so this override applies in every repository.
 
-Squad override keys are cast names, not job titles. Rename or remove example keys to match `.squad/team.md`; do not add generic `lead`, `backend`, `frontend`, or `tester` entries to a repository whose roster uses different names.
+There is no fixed team snapshot to import. Team casting is scope-driven: the coordinator proposes and casts 3-5 specialists from the project's description, so names and roles differ per project. After casting, add `agentModelOverrides` entries keyed by the actual lowercase cast names when a member needs a different model (for example a dedicated `architect` on Opus). Do not add overrides for names that do not exist in the roster.
 
-The config supplies baselines, not task-aware selection. Each repository's user-owned `.squad/routing.md` should direct the coordinator to use GPT Sol for architecture proposals, Opus for critical reviews, GLM-5.4 at high effort for difficult reasoning or multimodal work, DeepSeek for mechanical tasks, and Kimi only when GLM-5.4 at high effort falls short on the hardest reasoning. These per-spawn choices override the baseline only for the matching task.
+Override keys are cast names, not job titles. Do not add generic `lead`, `backend`, `frontend`, or `tester` entries to a repository whose cast uses different names.
+
+The config supplies baselines, not task-aware selection. The bootstrap script appends [`squad-routing.md`](squad-routing.md) to each repository's `.squad/routing.md`, directing the coordinator to use GPT Sol for architecture proposals, Opus for critical reviews, GLM-5.4 at high effort for difficult reasoning or multimodal work, DeepSeek for mechanical tasks, and Kimi only when GLM-5.4 at high effort falls short on the hardest reasoning. These per-spawn choices override the baseline only for the matching task.
 
 When `defaultModel` is set, `modelProfile: "economy"` is redundant because the persistent config layer wins unless the coordinator supplies a per-spawn model.
