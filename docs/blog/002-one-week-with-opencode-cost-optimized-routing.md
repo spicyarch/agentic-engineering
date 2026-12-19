@@ -14,14 +14,14 @@ I spent about $187 in 48 hours on OpenRouter. The sequence: the Go allowance ran
 
 ## What I changed
 
-- One task-to-model table, applied by the orchestrator, so the model is picked from the work instead of remembered.
+- Task-based model selection: one task-to-model table, applied by the orchestrator, so the model is picked from the work instead of remembered.
 - Matching pins everywhere, so no agent drifts back to an old model.
-- A fallback chain that runs the subscription first, then cheap OpenRouter models, then full retail GLM — and stops instead of cycling.
+- A terminating automatic fallback chain, replacing manual switching: a rate limit now steps the session down a fixed chain and stops, instead of me hand-picking paid models to keep a run alive.
 
-The full routing table and fallback order are in [the README](../../README.md).
+The full routing table is in [`examples/squad-routing.md`](../../examples/squad-routing.md); the fallback order, and why it stops instead of cycling, is in [Model routing and fallback](../explanation/model-routing-and-fallback.md#why-this-chain-order).
 
 ## Squad
 
-I also started using [Squad](https://github.com/github/squad), a multi-agent runtime that lives in each repository: a coordinator casts specialist agents from the project's scope and routes work to them. Routine engineering and review default to GLM, the scribe — the agent that merges recorded decisions — runs on DeepSeek, and design or critical review escalates per task.
+I also started using [Squad](https://github.com/github/squad), a multi-agent runtime that lives in each repository: a coordinator casts specialist Squad agents from the project's scope (a cast is Squad's own term for its agent roster) and routes work to them. Routine engineering and review default to GLM, the scribe — the agent that merges recorded decisions — runs on DeepSeek, and design or critical review escalates per task.
 
 Next checkpoint: the first real rate-limit fallback, and whether the chain behaves as configured. That goes in 003.

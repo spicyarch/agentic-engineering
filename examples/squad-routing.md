@@ -2,7 +2,9 @@
 
 Appended to `.squad/routing.md` by the bootstrap script; the coordinator reads it before every spawn.
 
-Apply these choices automatically from the task. The persistent config supplies the baseline: GLM-5.4 for normal engineering and review, DeepSeek Flash for Scribe. Pass an explicit per-spawn `model` when a row below applies; it overrides the baseline for that spawn only. Rate-limit fallback is a separate availability concern.
+This table is equivalent to the orchestrator's table, adapted for Squad. Key: a **cast member** is a Squad-configured agent ("cast" is Squad's own term for the team), **Scribe** is Squad's built-in note-taker agent, and `#high` marks the same model at high reasoning effort. Definitions and the deltas against the orchestrator's table: [Configuration reference](../docs/reference/configuration.md).
+
+Task-based model selection (shorthand: routing) applies these choices automatically from the task. The persistent config supplies the baseline: GLM-5.4 for normal engineering and review, DeepSeek Flash for Scribe. Pass an explicit per-spawn `model` when a row below applies; it overrides the baseline for that spawn only. Automatic rate-limit fallback is a separate availability concern.
 
 | Task | Initial model |
 |------|---------------|

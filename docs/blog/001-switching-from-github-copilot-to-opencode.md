@@ -7,14 +7,17 @@ GitHub Copilot Pro+ ($40/mo) with Copilot Fusion has a great UX, but I kept hitt
 
 * **High monthly token capacity** within a **$100–$200/mo** budget
 * **One unified harness** (no copying context between apps)
-* **Maximum privacy available where possible**
+* **Frontier work routed through providers covered by zero-data-retention agreements**
 * **Cross-platform + mobile continuity** (Ubuntu, Windows, and Android)
 
 ## What I Ruled Out
 * **Pure Pay-As-You-Go (OpenRouter only):** Flexible, but routing routine repo searches and boilerplate edits through metered frontier APIs burns through budgets too fast.
 * **Multi-Harness Splits (mixing IDEs/CLIs):** Works on paper, causes constant app-switching fatigue.
 
-## Final Stack: OpenCode 2 + Hybrid Billing
+## Final Stack: OpenCode 2 + Hybrid Billing (as of 2026-12-14)
+
+> [2026-12-19: today's config also uses OpenRouter for automatic fallback tiers 3–5, not just frontier work — see [Model routing and fallback](../explanation/model-routing-and-fallback.md).]
+
 I standardized on **OpenCode 2** (Desktop GUI + CLI) backed by two providers:
 
 1. **OpenCode Go Plus ($40/mo):** Flat-rate shared pool that absorbs high-volume coding, fast repo exploration, and parallel helper sub-agents.
@@ -22,7 +25,7 @@ I standardized on **OpenCode 2** (Desktop GUI + CLI) backed by two providers:
 
 ## Multi-Agent Routing (initial setup, 2026-12-14 — superseded)
 
-Current routing lives in [the README](../../README.md). This table is the original setup, kept for the story. Both the Desktop GUI and CLI share one global `opencode.json` config that maps each role to a specific model; the working copy is [`examples/opencode.json`](../../examples/opencode.json):
+Current routing lives in [the README](../../README.md). This table is the original setup, kept for the story. Both the Desktop GUI and CLI share one global `opencode.json` config that maps each role to a specific model; today's config is [`examples/opencode.json`](../../examples/opencode.json), and it differs from this table:
 
 | Role | Model | Provider | Purpose |
 | :--- | :--- | :--- | :--- |
@@ -44,12 +47,9 @@ Privacy is model-dependent, not a Go Plus-wide guarantee (as of 2026-12-14):
 [Full privacy research and sources](../research/001-opencode-go-plus-privacy.md)
 
 ## Cross-Platform & Android Continuity
-* **Ubuntu & Windows:** Identical behavior using the same global config.
-* **Android (OpenCode Mobile):** Connects to the laptop's OpenCode 2 background service via QR-code pairing over **Tailscale** (free personal tier)—full session continuity on Wi-Fi or cellular with no open router ports.
+Ubuntu, Windows, and Android all run off the same global config — the Android phone reaches the laptop's OpenCode 2 background service over Tailscale, and the pairing steps live in [Pair Android over Tailscale](../how-to/pair-android-over-tailscale.md).
 
 ## Ubuntu Setup Gotchas
-* **Skip the AppCenter Snap for the GUI:** The Snap desktop component is tied to OpenCode 1. Install the official OpenCode 2 `.deb` from `opencode.ai/download` and use the v2 CLI installer.
-* **Verify exact model slugs:** Unrecognized slugs in `opencode.json` don't throw a loud error—they silently fall back to your default model. Confirm provider slugs with `opencode models`.
-* **Different shortcuts:** Plan/Build switching is `Ctrl + .` in the Desktop GUI (`Shift + Tab` is TUI-only).
+Ubuntu setup had three gotchas — the AppCenter Snap, silent slug fallbacks, and different shortcuts. The working install steps live in [Install OpenCode 2 on Ubuntu](../how-to/install-on-ubuntu.md); the slug check is part of [Set up OpenCode globally](../how-to/set-up-opencode-globally.md).
 
-Next: the [one-time setup in the README](../../README.md#one-time-global-setup), then [what the first week changed](002-one-week-with-opencode-cost-optimized-routing.md).
+Next: [install OpenCode 2 on Ubuntu](../how-to/install-on-ubuntu.md) or [pair Android over Tailscale](../how-to/pair-android-over-tailscale.md), then [what the first week changed](002-one-week-with-opencode-cost-optimized-routing.md).

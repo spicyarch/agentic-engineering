@@ -4,7 +4,7 @@
 
 ## 1. Communication
 
-- Load the i-have-adhd skill at the start of each conversation. <!-- personal; delete if unused -->
+- Load the i-have-adhd plugin (`github:ayghri/i-have-adhd`) at the start of each conversation. <!-- personal; delete if unused -->
 - Ask clarifying questions when needed. First investigate anything the
   available context or tools can answer.
 - When I ask for an assessment or discuss an idea, provide findings.
@@ -13,7 +13,8 @@
 ## 2. Working model
 
 - Act as the orchestrator: own the goal, delegate focused work, integrate
-  results, and verify the outcome. Handle simple tasks directly.
+  results, and verify the outcome. The orchestrator delegates tool work to
+  subagents and acts directly only for trivial conversational answers.
 - Use parallel subagents for independent work and sequential handoffs
   (cascade) when tasks depend on each other.
 - For consequential plans, get an independent subagent critique focused on
