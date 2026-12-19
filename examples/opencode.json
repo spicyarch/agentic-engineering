@@ -1,7 +1,8 @@
 {
   "$schema": "https://opencode.ai/config.json",
   "update": "auto",
-  "model": "opencode-go/kimi-k3.1-pro",
+  "model": "opencode-go/glm-5.4",
+  "default_agent": "orchestrator",
   "agents": {
     "title": {
       "model": "opencode-go/deepseek-v4.1-flash"
@@ -10,13 +11,13 @@
       "model": "openrouter/~openai/gpt-sol-latest"
     },
     "build": {
-      "model": "opencode-go/kimi-k3.1-pro"
+      "model": "opencode-go/glm-5.4"
     },
     "explore": {
       "model": "opencode-go/deepseek-v4.1-flash"
     },
     "general": {
-      "model": "opencode-go/glm-5.3"
+      "model": "opencode-go/glm-5.4"
     },
     "architect": {
       "mode": "subagent",
@@ -37,7 +38,8 @@
     }
   },
   "plugins": [
-    "github:ayghri/i-have-adhd"
+    "github:ayghri/i-have-adhd",
+    "@azumag/opencode-rate-limit-fallback@2.1.2"
   ],
   "experimental": {
     "todo": true

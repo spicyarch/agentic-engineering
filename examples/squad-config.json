@@ -1,0 +1,8 @@
+{
+  "version": 1,
+  "clients": ["opencode"],
+  "defaultModel": "opencode-go/glm-5.4",
+  "agentModelOverrides": {
+    "scribe": "opencode-go/deepseek-v4.1-flash"
+  }
+}

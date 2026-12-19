@@ -1,45 +1,52 @@
 # Agentic Engineering
 
-My personal configuration and operating rules for agentic software engineering with [OpenCode](https://opencode.ai/).
+Personal setup for agentic software engineering with [OpenCode](https://opencode.ai/) and [Squad](https://github.com/github/squad): cost-optimized task-based model selection with automatic rate-limit fallback, and an interview-driven bootstrap for new projects. Routing (task-based model selection) means: choose a model for each task. Automatic fallback means: switch to another model when requests fail.
 
-For background on why this setup exists, read the first blog post: [Switching from GitHub Copilot Pro+ with Copilot Fusion to an OpenCode Stack](docs/blog/001-switching-from-github-copilot-to-opencode.md).
+To adopt this setup, start with [Quick start](#quick-start) below. To understand the trade-offs, read [Model routing and fallback](docs/explanation/model-routing-and-fallback.md).
 
-## Examples
+The [blog](docs/blog/index.md) tells the story; this README is the current setup.
 
-These files are adapted from my global OpenCode setup. The instructions example omits personal GitHub account configuration. Use them as reference material rather than a drop-in configuration.
+## Quick start
 
-| File | What it demonstrates |
-| --- | --- |
-| [`examples/opencode.json`](examples/opencode.json) | V2 configuration: default and title-agent model selection, per-agent model routing, an architect subagent whose editing tools are limited to Markdown files, Context7 MCP integration, automatic updates, the experimental todo tool, and an ADHD-oriented plugin. |
-| [`examples/AGENTS.md`](examples/AGENTS.md) | Communication preferences, orchestration and delegation, shared memory, and development standards. |
+1. [Set up OpenCode globally](docs/how-to/set-up-opencode-globally.md): connect **OpenCode Go**, add a capped OpenRouter key with Zero Data Retention, and copy the example configs into `~/.config/opencode/`.
+2. Verify with `opencode models`.
+3. Open a session and describe your first task.
 
-### Model routing
+## How routing works
 
-[`examples/opencode.json`](examples/opencode.json) maps each role to a model:
+Routing is instruction-driven: the task table guides what gets spawned with which model, and nothing enforces it. The request flow:
 
-| Role | Model | Provider | Purpose |
-| :--- | :--- | :--- | :--- |
-| `title` | DeepSeek V4.1 Flash | OpenCode Go Plus | Session title generation (replaces the deprecated `small_model`) |
-| `plan` | GPT Sol latest (`gpt-sol-latest`) | OpenRouter | Daily research and architecture |
-| `build` | Kimi K3.1 Pro | OpenCode Go Plus | Primary implementation |
-| `explore` | DeepSeek V4.1 Flash | OpenCode Go Plus | Fast grep and file reading |
-| `general` | GLM-5.3 | OpenCode Go Plus | Parallel helper tasks |
-| `@architect` | Claude Opus 5.5 | OpenRouter | On-demand sub-agent for deep design and PR review; editing tools limited to Markdown files |
+1. You describe a task.
+2. The OpenCode orchestrator delegates tool work to subagents and acts directly only for trivial conversational answers. It reads the [task table](.opencode/agents/orchestrator.md) and spawns each subagent with a task-selected model: GLM-5.4 for routine coding, DeepSeek Flash for search and mechanical work, GPT Sol for architecture, Opus for critical review, and Kimi only beyond GLM-5.4 at high effort.
+3. If a request hits a rate limit, the fallback chain in `rate-limit-fallback.json` (automatic) switches models: subscription first, then cheap OpenRouter models, then full retail GLM — and stops.
+4. In Squad repos, the Squad coordinator — generated into the repo by `squad init` — casts a team of Squad agents from the project's scope ("cast" is Squad's own term) and applies an equivalent table plus its own fallback layer.
 
-## Adapt the examples
+Why this order, and what the fallback does not do: [Model routing and fallback](docs/explanation/model-routing-and-fallback.md).
 
-1. Review the model choices and plugin, then adapt the instructions to your preferences.
-2. Merge the desired configuration into `~/.config/opencode/opencode.json`.
-3. Adapt the global instructions in `~/.config/opencode/AGENTS.md`.
+The [OpenCode task table](.opencode/agents/orchestrator.md) is the source of truth; [`squad-routing.md`](examples/squad-routing.md) is equivalent, adapted for Squad. The known deltas between the two tables are documented in the [Configuration reference](docs/reference/configuration.md), which also explains every config file and key.
 
-OpenCode combines global configuration and instructions with project-specific files. See the [configuration docs](https://opencode.ai/docs/config) and [instructions docs](https://opencode.ai/docs/instructions) for discovery and precedence.
+## Privacy
 
-The examples contain no credentials. Keep secrets out of configuration by using OpenCode's `{env:VARIABLE_NAME}` or `{file:path/to/file}` substitution.
+Goal: route frontier work through providers covered by zero-data-retention agreements, and keep fallback on the cheapest tiers that preserve that.
 
-## Repository agent setup
+- Frontier spawns (GPT Sol, Opus) and the OpenRouter fallback tiers run on a dedicated OpenRouter key with Zero Data Retention enabled.
+- The Go fallback tiers — `opencode-go/deepseek-v4.1-flash` and `opencode-go/glm-5.4` — use Go models listed at 0-day retention. Other Go models vary: some keep requests 30–55 days for abuse monitoring.
+- DeepSeek's Go ZDR agreement expires 2026-12-31; re-check the Go privacy table after that date. DeepSeek Flash is the explore/title pin, the Scribe override, and fallback #1.
 
-This repository has its own [`AGENTS.md`](AGENTS.md), separate from the global example above. It points to the settings in `docs/agents/`:
+Details, the per-model retention table, and upstream terms: the [Go Plus privacy story (source-reviewed)](docs/research/001-opencode-go-plus-privacy.md).
 
-- [`issue-tracker.md`](docs/agents/issue-tracker.md): GitHub Issues conventions.
-- [`triage-labels.md`](docs/agents/triage-labels.md): Canonical triage label mappings.
-- [`domain.md`](docs/agents/domain.md): Domain documentation layout and consumer rules.
+## Start a new project
+
+Bootstrap a new repo with an interview that produces `GLOSSARY.md`, sequential ADRs, and a `SPEC.md` before any code: [Bootstrap a new project](docs/how-to/bootstrap-a-new-project.md). It needs the global setup above, the `squad` CLI, and `jq`.
+
+## Docs map
+
+- [docs/how-to/](docs/how-to/set-up-opencode-globally.md): do a task — set up OpenCode globally, bootstrap a project.
+- [docs/explanation/](docs/explanation/model-routing-and-fallback.md): understand the trade-offs.
+- [docs/reference/](docs/reference/configuration.md): look up every config file and key.
+- [docs/blog/](docs/blog/index.md): narrative.
+- [examples/](examples/opencode.json): copyable configs.
+
+## For contributors
+
+This repository has its own [`AGENTS.md`](AGENTS.md), separate from the global example in `examples/`: issue-tracker conventions, triage-state labels, and domain-doc rules start there.
