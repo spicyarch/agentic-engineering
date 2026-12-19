@@ -1,6 +1,6 @@
 ---
-name: doc-council
-description: Multi-model documentation council that makes markdown public-ready. Use for "review the docs", "documentation review", "docs council", "critique the README/blog", or "ready to publish". Two parallel frontier reviews, apply fixes, then a Claude Haiku final gate for Diátaxis and ADHD readability, ending with a per-subagent cost table.
+name: adhd-docs
+description: Multi-model documentation council that makes markdown public-ready and ADHD-readable. Use for "review the docs", "adhd-docs", "documentation review", "docs council", "critique the README/blog", or "ready to publish". Two parallel frontier reviews, apply fixes, then a Claude Haiku final gate for Diátaxis and ADHD readability, ending with a per-subagent cost table.
 ---
 
 Run a documentation council: parallel model reviews, one consolidated change set, a Claude Haiku final gate, and a cost report. The council's product is a merged change list, not three opinions.
