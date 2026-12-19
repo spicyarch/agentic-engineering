@@ -26,13 +26,5 @@ When a model hits its limit, the fallback runs in this order: Go DeepSeek, Go GL
 
 Squad uses GLM for normal engineering and review, and DeepSeek for the scribe role. That keeps routine work on the subscription before any paid fallback. Design and critical review escalate per task.
 
-## Starting a new project
-
-Clone this repo once, then from the new project:
-
-```bash
-~/code/spicyarch/agentic-engineering/scripts/new-squad-project.sh .
-```
-
-That initializes Squad, merges the model baselines, and appends the per-spawn routing rules. Then open OpenCode and describe the project in one or two sentences — the coordinator proposes and casts the team from that scope, so names and roles fit the project instead of being copied from somewhere else. After that you just work; routing and fallback are already handled.
+The current setup, including the new-project how-to, lives in [the README](../../README.md).
 

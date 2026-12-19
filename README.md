@@ -1,50 +1,72 @@
 # Agentic Engineering
 
-My personal configuration and operating rules for agentic software engineering with [OpenCode](https://opencode.ai/).
+Personal setup for agentic software engineering with [OpenCode](https://opencode.ai/) and [Squad](https://github.com/github/squad): cost-optimized model routing, automatic rate-limit fallback, and a one-command bootstrap for new projects. The [blog](docs/blog/index.md) tells the story; this README is the current setup.
 
-For background, read [the initial setup post](docs/blog/001-switching-from-github-copilot-to-opencode.md) and [the one-week cost/routing retrospective](docs/blog/002-one-week-with-opencode-cost-optimized-routing.md).
+## One-time global setup
 
-## Examples
+1. Install OpenCode 2 (Desktop + CLI), then connect **OpenCode Go** and **OpenRouter** in Settings → Providers.
+2. Merge [`examples/opencode.json`](examples/opencode.json) into `~/.config/opencode/opencode.json`, keeping unrelated settings. It pins every role, sets new sessions to the `orchestrator` agent, and lists the plugins.
+3. Copy [`examples/rate-limit-fallback.json`](examples/rate-limit-fallback.json) to `~/.config/opencode/rate-limit-fallback.json`.
+4. Adapt [`examples/AGENTS.md`](examples/AGENTS.md) into `~/.config/opencode/AGENTS.md` and [`orchestrator.md`](.opencode/agents/orchestrator.md) into `~/.config/opencode/agents/orchestrator.md`.
 
-These files are adapted from my global OpenCode setup. The instructions example omits personal GitHub account configuration. Use them as reference material rather than drop-in replacements.
+Keep secrets out of configuration with `{env:VARIABLE}` or `{file:path}` substitution. The fallback plugin (`@azumag/opencode-rate-limit-fallback@2.1.2`) is already listed in the example config and installs on startup.
+
+## Start a new project
+
+Requires the `squad` CLI (`npm install -g @bradygaster/squad-cli`) and `jq`.
+
+```bash
+git clone https://github.com/spicyarch/agentic-engineering.git ~/code/spicyarch/agentic-engineering
+cd ~/code/my-new-project
+~/code/spicyarch/agentic-engineering/scripts/new-squad-project.sh .
+```
+
+The script initializes Squad, merges the model baselines into `.squad/config.json`, appends the per-spawn routing rules to `.squad/routing.md`, and runs `squad doctor`. It refuses to touch a repository that already has `.squad/`.
+
+Then open OpenCode in the new repo and describe the project in a sentence or two. The Squad coordinator proposes and casts the team from that scope — names and roles fit the project instead of being copied from somewhere else. After that, just work: model routing and fallback are already handled.
+
+## How models are chosen
+
+New sessions start as `orchestrator`, which delegates all tool work to subagents and picks the initial model per task. Direct answers happen only when no tool call is needed.
+
+| Work | Initial model |
+| :--- | :--- |
+| Repository search, file reading, mechanical edits, docs | `opencode-go/deepseek-v4.1-flash` |
+| Routine implementation, debugging, integration, review | `opencode-go/glm-5.4` |
+| Architecture proposals, ambiguous system design | `openrouter/~openai/gpt-sol-latest` |
+| Difficult reasoning or multimodal work | `opencode-go/glm-5.4#high` |
+| Hardest reasoning when GLM-5.4#high falls short | `opencode-go/kimi-k3.1-pro` |
+| Critical design, security, release, or code review | `openrouter/anthropic/claude-opus-5.5` |
+
+GLM-5.4 is the baseline: same listed Go price and limits as 5.3, plus image/PDF input.
+
+When a model hits its limit, fallback runs in a fixed order and stops:
+
+```text
+Go DeepSeek → Go GLM-5.4 → OpenRouter GLM-5.3 Flash → OpenRouter DeepSeek Flash → full OpenRouter GLM-5.3 → stop
+```
+
+- Paid Go models share one allowance across 5-hour, weekly, and monthly meters; switching models does not reset a full meter.
+- The chain never cycles. The next real prompt restores the original model.
+- GPT Sol, Opus, and Kimi are task escalations outside this chain; they use OpenCode's provider retries.
+- Headless `opencode run` does not use model-switching fallback by default.
+- The plugin reduces cost but does not cap dollars. Keep the OpenRouter key capped and funded.
+
+## Files
 
 | File | What it demonstrates |
-| --- | --- |
-| [`examples/opencode.json`](examples/opencode.json) | V2 model routing, an architect subagent limited to Markdown edits, Context7 MCP, automatic updates, todos, and plugins. |
-| [`examples/rate-limit-fallback.json`](examples/rate-limit-fallback.json) | Finite Go-to-OpenRouter failover with cheap paid models before full retail GLM and no cycling. |
-| [`examples/squad-config.json`](examples/squad-config.json) | Repository-level Squad model baselines: GLM-5.4 default, DeepSeek Scribe. |
-| [`examples/squad-routing.md`](examples/squad-routing.md) | Per-spawn task-to-model escalation rules appended to each repo's `.squad/routing.md`. |
-| [`scripts/new-squad-project.sh`](scripts/new-squad-project.sh) | One-command new-repo bootstrap: Squad init, baseline merge, routing rules, doctor check. |
-| [`examples/AGENTS.md`](examples/AGENTS.md) | Communication preferences, orchestration and delegation, shared memory, and development standards. |
+| :--- | :--- |
+| [`examples/opencode.json`](examples/opencode.json) | Global V2 config: role pins, `default_agent`, Context7 MCP, plugins. |
+| [`examples/rate-limit-fallback.json`](examples/rate-limit-fallback.json) | The fallback chain above. |
+| [`examples/squad-config.json`](examples/squad-config.json) | Squad baselines merged into every new repo. |
+| [`examples/squad-routing.md`](examples/squad-routing.md) | Per-spawn task-to-model rules appended to each repo's `.squad/routing.md`. |
+| [`scripts/new-squad-project.sh`](scripts/new-squad-project.sh) | The new-project bootstrap. |
+| [`examples/AGENTS.md`](examples/AGENTS.md) | Global instructions: communication, delegation, memory, standards. |
 
-## Model routing
+## The story
 
-[`examples/opencode.json`](examples/opencode.json) maps each role to a model. New sessions default to `orchestrator`, which selects the initial subagent model from the task; plain `build` remains a static GLM-5.4 session when selected directly.
-
-| Role | Model | Provider | Purpose |
-| :--- | :--- | :--- | :--- |
-| Root default / `build` | GLM-5.4 | OpenCode Go Plus | Primary implementation; same listed Go price as 5.3, with image/PDF input |
-| `orchestrator` | GLM-5.4 | OpenCode Go Plus | Parallel coordination; pinned separately in [`.opencode/agents/orchestrator.md`](.opencode/agents/orchestrator.md) |
-| `title` | DeepSeek V4.1 Flash | OpenCode Go Plus | Session titles; replaces deprecated `small_model` |
-| `explore` | DeepSeek V4.1 Flash | OpenCode Go Plus | Fast grep and file reading |
-| `general` | GLM-5.4 | OpenCode Go Plus | Parallel helper tasks |
-| `plan` | GPT Sol latest | OpenRouter | Explicit research and planning |
-| `architect` | Claude Opus 5.5 | OpenRouter | Explicit deep design and critical review |
-
-Task routing uses GLM-5.4 for normal coding/review/coordination, DeepSeek for exploration and mechanical work, GPT Sol for architecture proposals, Opus for critical review, and GLM-5.4 at high effort for difficult reasoning or multimodal work. Kimi stays reserved for the hardest reasoning when GLM-5.4 at high effort falls short. Fallback is separate: Go DeepSeek → Go GLM-5.4 → OpenRouter GLM-5.3 Flash → OpenRouter DeepSeek Flash → full OpenRouter GLM-5.3, then stop. Paid retail GLM is automatic; the chain never cycles. GPT Sol, Opus, and Kimi spawns use provider retries rather than this generic chain.
-
-The plugin supports child sessions and leaves unlisted models alone. Headless `opencode run` does not use model-switching fallback by default. Squad uses the same baselines, with Go DeepSeek for Scribe and per-spawn task escalation recorded in each repository's routing guidance.
-
-## Adapt the examples
-
-1. Clone this repository once; it is the golden source for every new project.
-2. Merge `examples/opencode.json` into `~/.config/opencode/opencode.json`, copy `examples/rate-limit-fallback.json` to `~/.config/opencode/rate-limit-fallback.json`, and adapt `~/.config/opencode/AGENTS.md` and the orchestrator's model pin.
-3. For each new repository, run [`scripts/new-squad-project.sh <target-dir>`](scripts/new-squad-project.sh). It initializes Squad, merges the model baselines, appends the per-spawn routing rules, and runs `squad doctor`.
-4. Team casting is scope-driven: describe the project in the first Squad session and the coordinator proposes and casts names and roles for that project. `agentModelOverrides` keys must match the cast names that result; `scribe` is the only built-in guaranteed to exist.
-
-OpenCode combines global configuration and instructions with project-specific files. See the [configuration docs](https://opencode.ai/docs/config) and [instructions docs](https://opencode.ai/docs/instructions) for discovery and precedence. Existing sessions retain their selected model; start a new session after changing model pins.
-
-The examples contain no credentials. Keep secrets out of configuration by using OpenCode's `{env:VARIABLE_NAME}` or `{file:path/to/file}` substitution.
+- [001 — Switching from GitHub Copilot Pro+ to an OpenCode Stack](docs/blog/001-switching-from-github-copilot-to-opencode.md)
+- [002 — One Week with OpenCode: Cost-Optimized Routing](docs/blog/002-one-week-with-opencode-cost-optimized-routing.md)
 
 ## Repository agent setup
 
