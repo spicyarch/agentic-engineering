@@ -1,0 +1,13 @@
+{
+  "enabled": true,
+  "fallbackMode": "stop",
+  "otherModels": "ignore",
+  "enableSubagentFallback": true,
+  "fallbackModels": [
+    { "providerID": "opencode-go", "modelID": "deepseek-v4.1-flash" },
+    { "providerID": "opencode-go", "modelID": "glm-5.4" },
+    { "providerID": "openrouter", "modelID": "z-ai/glm-5.3-flash" },
+    { "providerID": "openrouter", "modelID": "deepseek/deepseek-v4.1-flash-1214" },
+    { "providerID": "openrouter", "modelID": "z-ai/glm-5.3" }
+  ]
+}

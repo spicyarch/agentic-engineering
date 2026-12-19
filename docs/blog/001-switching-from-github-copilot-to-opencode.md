@@ -21,7 +21,7 @@ I standardized on **OpenCode 2** (Desktop GUI + CLI) backed by two providers:
 2. **OpenRouter (Capped PAYG):** Reserved strictly for frontier planning, architecture, and critical reviews, with Zero Data Retention enabled.
 
 ## Multi-Agent Routing
-Both the Desktop GUI and CLI share one global `opencode.json` config that maps each role to a specific model. The working copy is [`examples/opencode.json`](../../examples/opencode.json):
+Both the Desktop GUI and CLI share one global `opencode.json` config that maps each role to a specific model. This table records the initial 2026-12-14 setup. See [the one-week retrospective](002-one-week-with-opencode-cost-optimized-routing.md) for current routing; the canonical [`examples/opencode.json`](../../examples/opencode.json) has been updated since this post:
 
 | Role | Model | Provider | Purpose |
 | :--- | :--- | :--- | :--- |
