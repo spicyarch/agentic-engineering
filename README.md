@@ -2,20 +2,28 @@
 
 Personal setup for agentic software engineering with [OpenCode](https://opencode.ai/) and [Squad](https://github.com/github/squad): cost-optimized model routing, automatic rate-limit fallback, and a one-command bootstrap for new projects. The [blog](docs/blog/index.md) tells the story; this README is the current setup.
 
-Setup comes in two layers. **OpenCode files** live in `~/.config/opencode` and apply to every project: `opencode.json` (role pins, plugins, MCP), `AGENTS.md` (instructions), `agents/orchestrator.md` (the orchestrator agent), and `rate-limit-fallback.json` (failover). **Squad files** live in each repository's `.squad/` and are generated per project: `config.json` (model baselines) and `routing.md` (per-spawn task rules). Global and project settings merge, and project wins. Existing sessions keep their selected model, so start a new session after changing model pins.
+Setup comes in two layers:
+
+| Layer | Location | Files |
+| :--- | :--- | :--- |
+| OpenCode (global) | `~/.config/opencode` | `opencode.json` (role pins, plugins), `AGENTS.md`, `agents/orchestrator.md`, `rate-limit-fallback.json` |
+| Squad (per repo) | `<repo>/.squad/` | `config.json` (model baselines), `routing.md` (per-spawn task rules) |
+
+Project settings win over global ones. Existing sessions keep their selected model: after changing a model pin, start a new session.
+
+Two agents do the routing. The **OpenCode orchestrator** — a custom primary agent — delegates all tool work to subagents and picks each subagent's model from the task. The **Squad coordinator** — generated into each repo by `squad init` — casts a team of specialists from the project's scope and routes work to them. In Squad repos, both apply the same task-to-model table.
 
 ## One-time global setup
 
-1. Install OpenCode 2 (Desktop + CLI), then connect **OpenCode Go** and **OpenRouter** in Settings → Providers.
-2. Merge [`examples/opencode.json`](examples/opencode.json) into `~/.config/opencode/opencode.json`, keeping unrelated settings. It pins every role, sets new sessions to the `orchestrator` agent, and lists the plugins.
+1. Install OpenCode 2 (Desktop + CLI), then connect **OpenCode Go** and **OpenRouter** in Settings → Providers. Create a dedicated, capped OpenRouter key with Zero Data Retention enabled — [why](docs/research/001-opencode-go-plus-privacy.md).
+2. Merge [`examples/opencode.json`](examples/opencode.json) into `~/.config/opencode/opencode.json`, keeping unrelated settings. It sets new sessions to the `orchestrator` agent and lists the plugins; `i-have-adhd` is personal — remove it if unwanted.
 3. Copy [`examples/rate-limit-fallback.json`](examples/rate-limit-fallback.json) to `~/.config/opencode/rate-limit-fallback.json`.
-4. Adapt [`examples/AGENTS.md`](examples/AGENTS.md) into `~/.config/opencode/AGENTS.md` and [`orchestrator.md`](.opencode/agents/orchestrator.md) into `~/.config/opencode/agents/orchestrator.md`.
-
-Keep secrets out of configuration with `{env:VARIABLE}` or `{file:path}` substitution. The fallback plugin (`@azumag/opencode-rate-limit-fallback@2.1.2`) is listed in the example config and installs on startup. Short companion guides for each file sit in `examples/`.
+4. Copy [`examples/AGENTS.md`](examples/AGENTS.md) to `~/.config/opencode/AGENTS.md` and delete the lines you don't use. Copy [`orchestrator.md`](.opencode/agents/orchestrator.md) to `~/.config/opencode/agents/orchestrator.md` — this repo runs its own copy at `.opencode/agents/orchestrator.md`, so keep both in sync.
+5. Verify: `opencode models` resolves every slug in your config — unknown slugs silently fall back to the default model — then start a new session.
 
 ## Start a new project
 
-Requires the `squad` CLI (`npm install -g @bradygaster/squad-cli`) and `jq`.
+Needs the one-time setup above, the `squad` CLI (`npm install -g @bradygaster/squad-cli`), and `jq`.
 
 ```bash
 git clone https://github.com/spicyarch/agentic-engineering.git ~/code/spicyarch/agentic-engineering
@@ -23,7 +31,7 @@ cd ~/code/my-new-project
 ~/code/spicyarch/agentic-engineering/scripts/new-squad-project.sh .
 ```
 
-Then open OpenCode in the new repo and describe the project in a sentence or two. The Squad coordinator proposes and casts the team from that scope — names and roles fit the project. After that, just work: routing and fallback are already handled.
+Then open OpenCode in the new repo and describe the project in a sentence or two. The Squad coordinator casts the team from that scope — names and roles fit the project instead of being copied from somewhere else. After that, just work: routing and fallback are already handled.
 
 ### What the script runs
 
@@ -39,41 +47,21 @@ cat ~/code/spicyarch/agentic-engineering/examples/squad-routing.md >> .squad/rou
 squad doctor
 ```
 
-The script is exactly this plus one guard: it refuses to run where `.squad/` already exists.
+The script runs exactly these commands plus guards: it stops if `squad` or `jq` is missing, refuses a repository that already has `.squad/`, and skips the routing append when the section is already present.
 
-## Model routing
+## How routing works
 
-New sessions start as `orchestrator`, which delegates all tool work to subagents and picks the initial model per task. Direct answers happen only when no tool call is needed.
+The [task table](.opencode/agents/orchestrator.md) — the source of truth, synced into [`squad-routing.md`](examples/squad-routing.md) for Squad repos — maps work to an initial model: GLM-5.4 for routine coding, DeepSeek Flash for search and mechanical work, GPT Sol for architecture, Opus for critical review, and Kimi only beyond GLM-5.4 at high effort. When a model hits its limit, fallback runs a fixed chain — subscription first, then cheap OpenRouter, then full retail GLM — and stops.
 
-| Work | Initial model |
-| :--- | :--- |
-| Repository search, file reading, mechanical edits, docs | `opencode-go/deepseek-v4.1-flash` |
-| Routine implementation, debugging, integration, review | `opencode-go/glm-5.4` |
-| Architecture proposals, ambiguous system design | `openrouter/~openai/gpt-sol-latest` |
-| Difficult reasoning or multimodal work | `opencode-go/glm-5.4#high` |
-| Hardest reasoning when GLM-5.4#high falls short | `opencode-go/kimi-k3.1-pro` |
-| Critical design, security, release, or code review | `openrouter/anthropic/claude-opus-5.5` |
+Why it is ordered this way, and what the fallback does not do: [Model routing and fallback](docs/explanation/model-routing-and-fallback.md).
 
-When a model hits its limit, fallback runs in a fixed order and stops:
+## Privacy
 
-```text
-Go DeepSeek → Go GLM-5.4 → OpenRouter GLM-5.3 Flash → OpenRouter DeepSeek Flash → full OpenRouter GLM-5.3 → stop
-```
+Frontier work and fallback run through OpenRouter with Zero Data Retention enabled. Go model retention varies per model — some keep requests 30–55 days. [Research note](docs/research/001-opencode-go-plus-privacy.md).
 
-- Paid Go models share one allowance across 5-hour, weekly, and monthly meters; switching models does not reset a full meter.
-- The chain never cycles; the next real prompt restores the original model.
-- GPT Sol, Opus, and Kimi are task escalations outside this chain.
-- Headless `opencode run` does not use model-switching fallback by default.
-- The plugin reduces cost but does not cap dollars. Keep the OpenRouter key capped and funded.
+## For contributors and agents working on this repo
 
-## The story
-
-- [001 — Switching from GitHub Copilot Pro+ to an OpenCode Stack](docs/blog/001-switching-from-github-copilot-to-opencode.md)
-- [002 — One Week with OpenCode: Cost-Optimized Routing](docs/blog/002-one-week-with-opencode-cost-optimized-routing.md)
-
-## Repository agent setup
-
-This repository has its own [`AGENTS.md`](AGENTS.md), separate from the global example above. It points to the settings in `docs/agents/`:
+This repository has its own [`AGENTS.md`](AGENTS.md), separate from the global example in `examples/`. It points to the settings in `docs/agents/`:
 
 - [`issue-tracker.md`](docs/agents/issue-tracker.md): GitHub Issues conventions.
 - [`triage-labels.md`](docs/agents/triage-labels.md): Canonical triage label mappings.

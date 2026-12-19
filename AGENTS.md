@@ -1,3 +1,5 @@
+# Agent instructions for this repo
+
 ## Agent skills
 
 ### Issue tracker

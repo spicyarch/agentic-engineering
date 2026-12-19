@@ -20,8 +20,9 @@ I standardized on **OpenCode 2** (Desktop GUI + CLI) backed by two providers:
 1. **OpenCode Go Plus ($40/mo):** Flat-rate shared pool that absorbs high-volume coding, fast repo exploration, and parallel helper sub-agents.
 2. **OpenRouter (Capped PAYG):** Reserved strictly for frontier planning, architecture, and critical reviews, with Zero Data Retention enabled.
 
-## Multi-Agent Routing
-Both the Desktop GUI and CLI share one global `opencode.json` config that maps each role to a specific model. This table records the initial 2026-12-14 setup. See [the one-week retrospective](002-one-week-with-opencode-cost-optimized-routing.md) for current routing; the canonical [`examples/opencode.json`](../../examples/opencode.json) has been updated since this post:
+## Multi-Agent Routing (initial setup, 2026-12-14 — superseded)
+
+Current routing lives in [the README](../../README.md). This table is the original setup, kept for the story. Both the Desktop GUI and CLI share one global `opencode.json` config that maps each role to a specific model; the working copy is [`examples/opencode.json`](../../examples/opencode.json):
 
 | Role | Model | Provider | Purpose |
 | :--- | :--- | :--- | :--- |
@@ -33,7 +34,12 @@ Both the Desktop GUI and CLI share one global `opencode.json` config that maps e
 | `@architect` | Claude Opus 5.5 | OpenRouter | On-demand sub-agent for deep design and PR review; editing tools limited to Markdown files |
 
 ## Privacy
-Privacy is model-dependent, not a Go Plus-wide guarantee. OpenCode says its gateway passes prompts through without storing them (hosted agents excepted), and its [Go privacy table](https://opencode.ai/docs/console/go/#privacy) listed my selected Go models with 0-day retention as of **2026-12-14**. DeepSeek's ZDR agreement currently expires **2026-12-31** and requires the **Global** region. Training endpoints are blocked by default unless an admin enables them. Abuse-monitoring retention is not published, so I do not claim "no prompt logging." Frontier tasks use OpenRouter with ZDR enabled.
+
+Privacy is model-dependent, not a Go Plus-wide guarantee (as of 2026-12-14):
+
+* **Gateway:** OpenCode says its gateway passes prompts through without storing them (hosted agents excepted), and its [Go privacy table](https://opencode.ai/docs/console/go/#privacy) listed my selected Go models with 0-day retention.
+* **DeepSeek's ZDR agreement** was set to expire **2026-12-31** and required the **Global** region; training endpoints are blocked by default unless an admin enables them.
+* **Not claimed:** abuse-monitoring retention is not published, so I do not claim "no prompt logging." Frontier tasks use OpenRouter with ZDR enabled.
 
 [Full privacy research and sources](../research/001-opencode-go-plus-privacy.md)
 
@@ -46,4 +52,4 @@ Privacy is model-dependent, not a Go Plus-wide guarantee. OpenCode says its gate
 * **Verify exact model slugs:** Unrecognized slugs in `opencode.json` don't throw a loud error—they silently fall back to your default model. Confirm provider slugs with `opencode models`.
 * **Different shortcuts:** Plan/Build switching is `Ctrl + .` in the Desktop GUI (`Shift + Tab` is TUI-only).
 
-To set this up yourself, see the [examples](../../examples/) and the [README](../../README.md) for adapting them.
+Next: the [one-time setup in the README](../../README.md#one-time-global-setup), then [what the first week changed](002-one-week-with-opencode-cost-optimized-routing.md).

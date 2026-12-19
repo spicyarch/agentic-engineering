@@ -2,6 +2,8 @@
 
 Research note · 2026-12-14 · All sources are first-party (OpenCode V2 docs, OpenCode legal pages, official source code, and upstream providers' own terms/docs). Secondary articles were not used. Web pages were accessed 2026-12-14; source code was reviewed at `anomalyco/opencode` branch `dev`, commit `051784fdcf6dadc91efbf0a23e377dff6f96781c` (2026-12-15).
 
+For the plain-language summary, see [Bottom line](#bottom-line).
+
 **Short answer:** No — not as a blanket claim. The claim only holds *per model*, and it fails outright for several models included in Go Plus:
 
 1. **The Go/Go Plus gateway:** OpenCode's own docs publish a per-model data-retention table. Retention ranges from 0 days (ZDR) to 55 days, and several popular models (Grok 4.7, GPT 6 Luna, Claude Haiku 5.5, Gemini 4 Argon) retain prompts/responses 30–55 days for abuse monitoring at the upstream provider. Endpoints that *train* on request data are blocked by default, but exist in the same plan and can be enabled by a workspace admin. OpenCode states that prompts are passed through and not stored by Anomaly itself, but the Terms explicitly disclaim any control over upstream retention.
@@ -192,23 +194,23 @@ Do not infer guarantees from silence; the following gaps are real:
 7. **Out of scope:** first-party **OpenCode Models** (paid Console models billed from workspace credits) have their own terms; this note covers only Go/Go Plus. V1 OpenCode is also out of scope. Models routed via a workspace's own BYO-key providers (Console Providers) are billed/recorded separately ("Console still records each request and its cost") and are not part of the Go Plus claim.
 8. **Source-code observations** are pinned to commit `051784fdcf6dadc91efbf0a23e377dff6f96781c` (branch `dev`) and could change; the MIT-licensed repo is the authoritative reference for the software layer, and the Privacy Policy itself says OSS you run yourself "is subject to the open source license and terms set forth on the applicable repository."
 
-## 6. Bottom line — what the blog can defensibly say
+## Bottom line
 
-**Cannot defensibly say (about Go Plus):**
+**Not defensible (about Go Plus):**
 
 - "Zero data retention" — contradicted by OpenCode's own per-model table (30/55-day models included in the plan).
 - "No prompt logging" as an absolute — upstream providers log prompts for abuse monitoring by default (OpenAI, xAI, Anthropic, Google), and OpenCode "monitors traffic for abuse" without publishing what that entails.
 - "No model training" as an absolute — training-licensed Contributor models are in the Go catalog (blocked by default, admin-opt-in), and the Terms allow content use for service improvement on unpaid accounts.
 - Any phrasing that attributes upstream-provider guarantees to OpenCode, or vice versa.
 
-**Can defensibly say, with citations:**
+**Defensible, with citations:**
 
 - OpenCode's Privacy Policy states prompts sent through its hosted services are "passed through to the upstream provider" and "not stored" (hosted-agent sessions excepted), and its Terms state "we will not retain your Content" while disclaiming control of upstream retention.
 - Go's workspace privacy settings block "paid endpoints that train on request data" by default; enabling them requires an explicit owner/admin action.
 - OpenCode publishes a per-model retention table for Go; several models are labeled 0-day retention, while Grok 4.7 / GPT 6 Luna / Claude Haiku 5.5 retain 30 days and Gemini 4 Argon up to 55 days for abuse monitoring — so privacy is a per-model property, and a Go Plus user who stays on "0 days" models can honestly be described as *choosing* a ZDR configuration, not *getting one by default*.
 - The open-source app stores sessions and logs locally on your machine; OTLP telemetry export is opt-in and off by default; desktop crash reports go to an error-monitoring vendor and are "designed not to include" prompts, tokens, or file contents.
 
-**Suggested wording (example):**
+In plain terms:
 
 > OpenCode itself doesn't keep your prompts — its privacy policy says they're passed through to the upstream model provider, and its terms say it won't retain your content. What happens next depends on the model: OpenCode publishes a retention table for every Go model, from true zero-retention options to models whose providers keep prompts 30–55 days for abuse monitoring, and endpoints that train on your data are blocked unless an admin explicitly turns them on. The app on your machine is the easy part: sessions live in a local database, telemetry export is off unless you opt in, and crash reports are built to exclude prompts and tokens.
 

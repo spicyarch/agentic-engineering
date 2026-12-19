@@ -10,21 +10,18 @@ One harness for desktop and CLI, parallel agents, and a mix of a flat Go plan wi
 
 ## What I got wrong
 
-I spent about $187 in 48 hours during manual failover. That was the wake-up call.
-
-Three things caused it:
-
-- Paid Go models share one allowance across 5-hour, weekly, and monthly windows. Switching models does not reset it.
-- Agent pins kept sending work to the old model after I changed the session model.
-- My first defaults were not right. The orchestrator had its own pin, separate from the global config.
+I spent about $187 in 48 hours on OpenRouter. The sequence: the Go allowance ran out mid-run, I switched models by hand to retail OpenRouter models to keep going, and agent pins kept routing work to models I thought I had moved off — so the metered bill kept climbing while I believed I was on the flat plan. Switching models never reset anything, because all paid Go models share one allowance. No hard cap, no automatic fallback: the automatic part I fixed with a stop-ordered chain; the cap is a dashboard setting I now check before long runs.
 
 ## What I changed
 
-Routine coding, review, and coordination run on GLM-5.4. Exploration and mechanical work run on DeepSeek. GPT Sol handles architecture proposals, and Opus handles critical reviews. Hard reasoning and multimodal work use GLM-5.4 at high effort, with Kimi in reserve for the rare task where that is not enough. The coordinator picks these by task, so I do not have to remember them.
+- One task-to-model table, applied by the orchestrator, so the model is picked from the work instead of remembered.
+- Matching pins everywhere, so no agent drifts back to an old model.
+- A fallback chain that runs the subscription first, then cheap OpenRouter models, then full retail GLM — and stops instead of cycling.
 
-When a model hits its limit, the fallback runs in this order: Go DeepSeek, Go GLM-5.4, OpenRouter GLM-5.3 Flash, OpenRouter DeepSeek Flash, then full OpenRouter GLM-5.3. Then it stops. It does not loop back through the list. The global config is in [the examples](../../examples/opencode.json).
+The full routing table and fallback order are in [the README](../../README.md).
 
-Squad uses GLM for normal engineering and review, and DeepSeek for the scribe role. That keeps routine work on the subscription before any paid fallback. Design and critical review escalate per task.
+## Squad
 
-The current setup, including the new-project how-to, lives in [the README](../../README.md).
+I also started using [Squad](https://github.com/github/squad), a multi-agent runtime that lives in each repository: a coordinator casts specialist agents from the project's scope and routes work to them. Routine engineering and review default to GLM, the scribe — the agent that merges recorded decisions — runs on DeepSeek, and design or critical review escalates per task.
 
+Next checkpoint: the first real rate-limit fallback, and whether the chain behaves as configured. That goes in 003.

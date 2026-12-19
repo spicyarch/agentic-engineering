@@ -1,9 +1,8 @@
 ## Model Selection Per Spawn
 
-Apply these choices automatically from the task. The persistent config supplies the
-baseline: GLM-5.4 for normal engineering and review, DeepSeek Flash for Scribe.
-Pass an explicit per-spawn `model` when a row below applies; this overrides the
-baseline for that spawn only. Rate-limit fallback is a separate availability concern.
+Appended to `.squad/routing.md` by the bootstrap script; the coordinator reads it before every spawn.
+
+Apply these choices automatically from the task. The persistent config supplies the baseline: GLM-5.4 for normal engineering and review, DeepSeek Flash for Scribe. Pass an explicit per-spawn `model` when a row below applies; it overrides the baseline for that spawn only. Rate-limit fallback is a separate availability concern.
 
 | Task | Initial model |
 |------|---------------|
@@ -14,8 +13,6 @@ baseline for that spawn only. Rate-limit fallback is a separate availability con
 | Exceptionally hard reasoning where GLM-5.4#high falls short | `opencode-go/kimi-k3.1-pro` |
 | Critical design, security, release, or code review | `openrouter/anthropic/claude-opus-5.5` |
 
-Do not pin GPT Sol or Opus for routine lead and reviewer spawns. Use them only for
-the matching task, then return to the config baseline on the next spawn. GPT Sol,
-Opus, and Kimi are outside the generic fallback chain and use OpenCode's provider
-retries. Kimi consumes the Go allowance fastest: escalate to it only after GLM-5.4
-at high effort has proven insufficient; multimodal input alone is not a Kimi trigger.
+GPT Sol, Opus, and Kimi are outside the generic fallback chain and use OpenCode's provider retries. Kimi consumes the Go allowance fastest: escalate to it only after GLM-5.4 at high effort has proven insufficient; multimodal input alone is not a Kimi trigger.
+
+Do not pin GPT Sol or Opus for routine lead and reviewer spawns. Use them only for the matching task, then return to the config baseline on the next spawn.

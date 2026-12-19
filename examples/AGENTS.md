@@ -1,8 +1,10 @@
+> **Template.** Copy to `~/.config/opencode/AGENTS.md`, then delete every line that doesn't apply to you — including the `i-have-adhd` line in section 1, which is a personal preference.
+
 # Global instructions
 
 ## 1. Communication
 
-- Load the i-have-adhd skill at the start of each conversation.
+- Load the i-have-adhd skill at the start of each conversation. <!-- personal; delete if unused -->
 - Ask clarifying questions when needed. First investigate anything the
   available context or tools can answer.
 - When I ask for an assessment or discuss an idea, provide findings.
