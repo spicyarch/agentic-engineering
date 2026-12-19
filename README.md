@@ -66,3 +66,5 @@ This repository has its own [`AGENTS.md`](AGENTS.md), separate from the global e
 - [`issue-tracker.md`](docs/agents/issue-tracker.md): GitHub Issues conventions.
 - [`triage-labels.md`](docs/agents/triage-labels.md): Canonical triage label mappings.
 - [`domain.md`](docs/agents/domain.md): Domain documentation layout and consumer rules.
+
+Documentation changes go through the [doc-council skill](.opencode/skills/doc-council/SKILL.md): parallel model reviews, one change set, a Claude Haiku final gate for Diátaxis and ADHD readability, and a per-subagent cost report.
